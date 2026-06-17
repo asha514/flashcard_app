@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cardify - A premium, interactive flashcard quiz web app to design, organize, and master your study decks.">
+  <title>Cardify // Premium Interactive Flashcard Study App</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+  <!-- Glassmorphic Header / Navigation -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="brain-circuit"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Cardify</h1>
+          <span>Smart Study Sessions</span>
+        </div>
+      </div>
+      
+      <div class="header-controls">
+        <!-- Deck Selector -->
+        <div class="control-group">
+          <label for="category-filter"><i data-lucide="layers"></i> Deck:</label>
+          <select id="category-filter" class="select-input">
+            <option value="all">All Cards</option>
+          </select>
+        </div>
+        
+        <!-- Action Buttons -->
+        <button id="add-card-btn" class="btn btn-primary">
+          <i data-lucide="plus-circle"></i>
+          <span>Add Card</span>
+        </button>
+        
+        <button id="theme-toggle" class="btn btn-icon" aria-label="Toggle Dark/Light Mode">
+          <i data-lucide="sun" id="theme-sun-icon"></i>
+          <i data-lucide="moon" id="theme-moon-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+    <div class="workspace-container">
+      
+      <!-- Stats Board -->
+      <section class="stats-board" aria-label="Study Statistics">
+        <div class="stat-card">
+          <span class="stat-label">Reviewed Today</span>
+          <span class="stat-val" id="stats-total">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Mastered</span>
+          <span class="stat-val text-success" id="stats-mastered">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Needs Review</span>
+          <span class="stat-val text-warning" id="stats-review">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Deck Progress</span>
+          <div class="progress-container">
+            <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+            <span class="progress-text" id="progress-percent">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Flashcard Area -->
+      <section class="flashcard-section" aria-label="Flashcard Viewer">
+        <!-- Active Deck Empty Placeholder -->
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">
+            <i data-lucide="folder-open"></i>
+          </div>
+          <h3>Your deck is empty</h3>
+          <p>Create custom cards to start studying and testing your memory.</p>
+          <button id="empty-add-btn" class="btn btn-primary">
+            <i data-lucide="plus-circle"></i> Create First Card
+          </button>
+        </div>
+
+        <!-- The 3D Rotating Card Container -->
+        <div id="card-display-area">
+          <div class="flashcard-container" id="flashcard-container" tabindex="0" aria-label="Press Space or click to flip the card">
+            <div class="flashcard" id="flashcard">
+              <!-- FRONT FACE -->
+              <div class="card-face card-front">
+                <div class="card-header">
+                  <span class="card-badge" id="card-front-tag">JavaScript</span>
+                  <span class="card-flip-prompt"><i data-lucide="rotate-3d"></i> Click card to flip</span>
+                </div>
+                <div class="card-content">
+                  <p id="question-text">Question goes here</p>
+                </div>
+                <div class="card-footer">
+                  <span class="card-side-indicator">FRONT</span>
+                </div>
+              </div>
+              
+              <!-- BACK FACE -->
+              <div class="card-face card-back">
+                <div class="card-header">
+                  <span class="card-badge" id="card-back-tag">JavaScript</span>
+                  <span class="card-flip-prompt"><i data-lucide="rotate-3d"></i> Click card to flip</span>
+                </div>
+                <div class="card-content">
+                  <p id="answer-text">Answer goes here</p>
+                </div>
+                <div class="card-footer">
+                  <span class="card-side-indicator">BACK</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flashcard Control Systems -->
+          <div class="card-controls">
+            <!-- Navigation -->
+            <div class="navigation-controls">
+              <button id="prev-btn" class="btn btn-secondary" aria-label="Previous card">
+                <i data-lucide="chevron-left"></i>
+                <span>Previous</span>
+              </button>
+              
+              <span class="card-index-tracker" id="card-index">0 / 0</span>
+              
+              <button id="next-btn" class="btn btn-secondary" aria-label="Next card">
+                <span>Next</span>
+                <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+
+            <!-- Quiz Actions & Feedback -->
+            <div class="action-controls">
+              <button id="flip-btn" class="btn btn-accent btn-large">
+                <i data-lucide="eye"></i>
+                <span>Show Answer</span>
+              </button>
+              
+              <div class="quiz-feedback hidden" id="quiz-feedback-group">
+                <span class="feedback-heading">Rate familiarity:</span>
+                <div class="feedback-buttons">
+                  <button id="feedback-retry" class="btn btn-danger" title="Review this card again soon">
+                    <i data-lucide="refresh-cw"></i> Need Review
+                  </button>
+                  <button id="feedback-mastered" class="btn btn-success" title="I mastered this question">
+                    <i data-lucide="check-circle-2"></i> Mastered
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Customization Tools -->
+            <div class="editing-controls">
+              <button id="edit-btn" class="btn btn-text text-info" aria-label="Edit active card">
+                <i data-lucide="edit-3"></i> Edit Card
+              </button>
+              <button id="delete-btn" class="btn btn-text text-danger" aria-label="Delete active card">
+                <i data-lucide="trash-2"></i> Delete Card
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add/Edit Modal Dialog -->
+  <div class="modal-overlay" id="card-modal" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Create Flashcard</h2>
+        <button id="modal-close-x" class="btn-close" aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="card-form" novalidate>
+        <div class="modal-body">
+          <!-- Form Errors Indicator -->
+          <div id="form-error-msg" class="form-error hidden"></div>
+          
+          <!-- Category Input -->
+          <div class="form-group">
+            <label for="card-category-input">Deck / Category</label>
+            <input 
+              type="text" 
+              id="card-category-input" 
+              class="text-input" 
+              placeholder="e.g., HTML, French, Biology" 
+              list="categories-datalist" 
+              required
+            >
+            <datalist id="categories-datalist">
+              <!-- Dynamic suggestions injected here -->
+            </datalist>
+            <small class="form-help">Type a new category or select from existing decks.</small>
+          </div>
+
+          <!-- Question Input -->
+          <div class="form-group">
+            <label for="card-question-input">Question (Front of Card)</label>
+            <textarea 
+              id="card-question-input" 
+              class="text-input textarea-input" 
+              placeholder="Enter the question or term to learn..." 
+              rows="4" 
+              required
+            ></textarea>
+          </div>
+
+          <!-- Answer Input -->
+          <div class="form-group">
+            <label for="card-answer-input">Answer (Back of Card)</label>
+            <textarea 
+              id="card-answer-input" 
+              class="text-input textarea-input" 
+              placeholder="Enter the explanation, answer, or details..." 
+              rows="4" 
+              required
+            ></textarea>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="modal-save-btn" class="btn btn-accent">Save Flashcard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Bundle -->
+  <script src="app.js"></script>
+</body>
+</html>
